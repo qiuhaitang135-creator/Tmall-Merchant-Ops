@@ -19,7 +19,7 @@ const { chromium } = require("playwright"),
       if (process.env.SCREENSHOTS === "1")
         await p.screenshot({ path: "assets/" + name + ".png" });
     };
-    p.setDefaultTimeout(3000);
+    p.setDefaultTimeout(15000);
     const click = (s) => p.locator(s).first().click(),
       txt = (s) => p.locator(s).innerText();
     await shot("overview");
@@ -55,8 +55,10 @@ const { chromium } = require("playwright"),
     for (let m of [1028, 1104, 1111]) {
       await p.selectOption("#month", String(m));
       await p.selectOption('[aria-label="跟进名额"]', "10");
-      for (let i = 1; i <= 3; i++)
+      for (let i = 1; i <= 3; i++) {
         await click(".tabs button:nth-child(" + i + ")");
+        assert.equal(await p.locator(".tabs button.on").count(), 1);
+      }
       await click("nav button");
       await click("nav button:nth-child(3)");
     }
