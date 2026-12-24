@@ -10,3 +10,10 @@ node_modules/
 *.docx
 *.pdf
 *.log
+
+# Local reports, test artifacts and tool caches
+.venv*/
+.ruff_cache/
+test-results/
+playwright-report/
+.DS_Store
