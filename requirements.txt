@@ -1,5 +1,6 @@
+# Python 3.12 | full log analysis only
+# Building docs/index.html from the bundled aggregates uses the standard library.
 pandas==3.0.1
 numpy>=1.26
 pydantic==2.14.2
 PyYAML==6.0.5
-Jinja2==3.1.6
