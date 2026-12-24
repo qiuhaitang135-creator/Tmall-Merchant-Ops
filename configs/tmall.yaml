@@ -1,0 +1,5 @@
+metrics:
+  leads: {label: 预热关系, measure: n, aggregation: sum, required_fields: [n]}
+  buyers: {label: 次日购买关系, measure: buy, aggregation: sum, required_fields: [buy]}
+  conversion: {label: 转化率, expression: buyers / leads}
+

@@ -1,0 +1,22 @@
+const {chromium}=require('playwright'),assert=require('node:assert'),fs=require('fs'),url=require('url');
+(async()=>{const b=await chromium.launch({channel:'msedge',headless:true});try{
+const p=await b.newPage({viewport:{width:1366,height:820}}),errors=[]
+p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
+await p.goto(url.pathToFileURL(require('path').resolve('天猫双十一商家运营.html')).href)
+p.setDefaultTimeout(3000)
+const click=s=>p.locator(s).first().click(),txt=s=>p.locator(s).innerText()
+await p.screenshot({path:'../tmall-overview.png'})
+assert((await txt('#content')).includes('336,306'))
+await click('nav button:nth-child(2)');await click('.tabs button:nth-child(2)');console.log(await txt('.tabs'))
+await click('#shoprows tr[data-id]');await p.fill('#memo','=test');await p.selectOption('#state','待复查');await click('#modal .primary')
+async function download(){let [file]=await Promise.all([p.waitForEvent('download'),click('button.primary')]);return fs.readFileSync(await file.path(),'utf8')}
+assert((await download()).includes("'=test"))
+await p.reload();await click('nav button:nth-child(2)');await click('.tabs button:nth-child(2)');assert((await txt('#shoprows')).includes('待复查'))
+await click('nav button:nth-child(3)');assert((await txt('.stats')).includes('34,058'))
+assert.equal((await download()).split('\r\n').length,21)
+await p.screenshot({path:'../tmall-sim.png'})
+await p.selectOption('[aria-label="跟进名额"]','30');assert((await txt('.stats')).includes('44,797'));assert((await txt('.stats')).includes('3,143'))
+for(let m of [1028,1104,1111]){await p.selectOption('#month',String(m));await p.selectOption('[aria-label="跟进名额"]','10');for(let i=1;i<=3;i++)await click('.tabs button:nth-child('+i+')');await click('nav button');await click('nav button:nth-child(3)')}
+for(let width of [390,1024,1280]){await p.setViewportSize({width,height:800});for(let i of [1,2,3,4]){await click('nav button:nth-child('+i+')');assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))}}
+assert.deepEqual(errors,[]);console.log('PASS')
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1})

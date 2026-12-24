@@ -1,0 +1,12 @@
+*.csv
+*.zip
+*.py[cod]
+__pycache__/
+.env*
+.venv/
+node_modules/
+.idea/
+.vscode/
+*.docx
+*.pdf
+*.log
